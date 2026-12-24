@@ -1,0 +1,13 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+.git/
+.gitignore
+server.log
+Alert 30 Rule/
+*.md
+start.sh
+Dockerfile
+docker-compose.yml
+.dockerignore

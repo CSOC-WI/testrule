@@ -1,0 +1,355 @@
+{
+  "sessions": [
+    {
+      "session_id": "73b3001b",
+      "timestamp": "2026-10-07T12:18:16.674104",
+      "config_snapshot": {
+        "target_ips": [
+          "192.168.1.1",
+          "192.168.1.2"
+        ],
+        "test_count": 1,
+        "enabled_rules": [
+          1,
+          2
+        ]
+      },
+      "results": [
+        {
+          "rule_id": 1,
+          "rule_name": "SSH Login Failed",
+          "ip": "192.168.1.1",
+          "status": "FAIL",
+          "error": "Port 22 closed or filtered (code: 35)",
+          "response_time": 1.001,
+          "timestamp": "2026-10-07T12:18:12.242449",
+          "method": "SSH",
+          "port": 22,
+          "category": "Authentication",
+          "priority": "P1",
+          "details": "Tested SSH on 192.168.1.1:22",
+          "attempt": 1
+        },
+        {
+          "rule_id": 1,
+          "rule_name": "SSH Login Failed",
+          "ip": "192.168.1.2",
+          "status": "FAIL",
+          "error": "Port 22 closed or filtered (code: 35)",
+          "response_time": 1.002,
+          "timestamp": "2026-10-07T12:18:13.349690",
+          "method": "SSH",
+          "port": 22,
+          "category": "Authentication",
+          "priority": "P1",
+          "details": "Tested SSH on 192.168.1.2:22",
+          "attempt": 1
+        },
+        {
+          "rule_id": 2,
+          "rule_name": "Root Lock Event",
+          "ip": "192.168.1.1",
+          "status": "FAIL",
+          "error": "Port 22 closed or filtered (code: 35)",
+          "response_time": 1.002,
+          "timestamp": "2026-10-07T12:18:14.456554",
+          "method": "SSH",
+          "port": 22,
+          "category": "Authentication",
+          "priority": "P1",
+          "details": "Tested SSH on 192.168.1.1:22",
+          "attempt": 1
+        },
+        {
+          "rule_id": 2,
+          "rule_name": "Root Lock Event",
+          "ip": "192.168.1.2",
+          "status": "FAIL",
+          "error": "Port 22 closed or filtered (code: 35)",
+          "response_time": 1.006,
+          "timestamp": "2026-10-07T12:18:15.563374",
+          "method": "SSH",
+          "port": 22,
+          "category": "Authentication",
+          "priority": "P1",
+          "details": "Tested SSH on 192.168.1.2:22",
+          "attempt": 1
+        }
+      ],
+      "summary": {
+        "total": 4,
+        "pass": 0,
+        "fail": 4,
+        "error": 0
+      }
+    },
+    {
+      "session_id": "e3fc0f6f",
+      "timestamp": "2026-10-07T12:18:45.619036",
+      "config_snapshot": {
+        "target_ips": [
+          "192.168.1.1",
+          "192.168.1.2"
+        ],
+        "test_count": 1,
+        "enabled_rules": [
+          1,
+          2
+        ]
+      },
+      "results": [
+        {
+          "rule_id": 1,
+          "rule_name": "SSH Login Failed",
+          "ip": "192.168.1.1",
+          "status": "FAIL",
+          "error": "Port 22 closed or filtered (code: 35)",
+          "response_time": 1.001,
+          "timestamp": "2026-10-07T12:18:41.194230",
+          "method": "SSH",
+          "port": 22,
+          "category": "Authentication",
+          "priority": "P1",
+          "details": "Tested SSH on 192.168.1.1:22",
+          "attempt": 1
+        },
+        {
+          "rule_id": 1,
+          "rule_name": "SSH Login Failed",
+          "ip": "192.168.1.2",
+          "status": "FAIL",
+          "error": "Port 22 closed or filtered (code: 35)",
+          "response_time": 1.003,
+          "timestamp": "2026-10-07T12:18:42.299801",
+          "method": "SSH",
+          "port": 22,
+          "category": "Authentication",
+          "priority": "P1",
+          "details": "Tested SSH on 192.168.1.2:22",
+          "attempt": 1
+        },
+        {
+          "rule_id": 2,
+          "rule_name": "Root Lock Event",
+          "ip": "192.168.1.1",
+          "status": "FAIL",
+          "error": "Port 22 closed or filtered (code: 35)",
+          "response_time": 1.001,
+          "timestamp": "2026-10-07T12:18:43.407779",
+          "method": "SSH",
+          "port": 22,
+          "category": "Authentication",
+          "priority": "P1",
+          "details": "Tested SSH on 192.168.1.1:22",
+          "attempt": 1
+        },
+        {
+          "rule_id": 2,
+          "rule_name": "Root Lock Event",
+          "ip": "192.168.1.2",
+          "status": "FAIL",
+          "error": "Port 22 closed or filtered (code: 35)",
+          "response_time": 1.002,
+          "timestamp": "2026-10-07T12:18:44.513992",
+          "method": "SSH",
+          "port": 22,
+          "category": "Authentication",
+          "priority": "P1",
+          "details": "Tested SSH on 192.168.1.2:22",
+          "attempt": 1
+        }
+      ],
+      "summary": {
+        "total": 4,
+        "pass": 0,
+        "fail": 4,
+        "error": 0
+      }
+    },
+    {
+      "session_id": "5d2bc029",
+      "timestamp": "2026-10-07T12:19:47.021781",
+      "config_snapshot": {
+        "target_ips": [
+          "192.168.1.1",
+          "192.168.1.2"
+        ],
+        "rule_ip_map": {
+          "1": [
+            "10.0.0.99"
+          ],
+          "2": [
+            "10.0.0.100",
+            "10.0.0.101"
+          ]
+        },
+        "test_count": 1,
+        "enabled_rules": [
+          1,
+          2
+        ]
+      },
+      "results": [
+        {
+          "rule_id": 1,
+          "rule_name": "SSH Login Failed",
+          "ip": "10.0.0.99",
+          "status": "FAIL",
+          "error": "Port 22 closed or filtered (code: 35)",
+          "response_time": 1.002,
+          "timestamp": "2026-10-07T12:19:43.710760",
+          "method": "SSH",
+          "port": 22,
+          "category": "Authentication",
+          "priority": "P1",
+          "details": "Tested SSH on 10.0.0.99:22",
+          "attempt": 1
+        },
+        {
+          "rule_id": 2,
+          "rule_name": "Root Lock Event",
+          "ip": "10.0.0.100",
+          "status": "FAIL",
+          "error": "Port 22 closed or filtered (code: 35)",
+          "response_time": 1.002,
+          "timestamp": "2026-10-07T12:19:44.814220",
+          "method": "SSH",
+          "port": 22,
+          "category": "Authentication",
+          "priority": "P1",
+          "details": "Tested SSH on 10.0.0.100:22",
+          "attempt": 1
+        },
+        {
+          "rule_id": 2,
+          "rule_name": "Root Lock Event",
+          "ip": "10.0.0.101",
+          "status": "FAIL",
+          "error": "Port 22 closed or filtered (code: 35)",
+          "response_time": 1.002,
+          "timestamp": "2026-10-07T12:19:45.918017",
+          "method": "SSH",
+          "port": 22,
+          "category": "Authentication",
+          "priority": "P1",
+          "details": "Tested SSH on 10.0.0.101:22",
+          "attempt": 1
+        }
+      ],
+      "summary": {
+        "total": 3,
+        "pass": 0,
+        "fail": 3,
+        "error": 0
+      }
+    },
+    {
+      "session_id": "262b641b",
+      "timestamp": "2026-10-07T12:31:02.515070",
+      "config_snapshot": {
+        "target_ips": [
+          "127.0.0.1",
+          "192.168.1.1"
+        ],
+        "rule_ip_map": {
+          "1": [
+            "127.0.0.1"
+          ],
+          "2": [
+            "127.0.0.1",
+            "10.0.0.1"
+          ]
+        },
+        "test_count": 1,
+        "enabled_rules": [
+          1,
+          2,
+          3
+        ]
+      },
+      "results": [
+        {
+          "rule_id": 1,
+          "rule_name": "SSH Login Failed",
+          "ip": "127.0.0.1",
+          "status": "FAIL",
+          "error": "Port 22 closed or filtered (code: 61)",
+          "response_time": 0.0,
+          "timestamp": "2026-10-07T12:31:00.190059",
+          "method": "SSH",
+          "port": 22,
+          "category": "Authentication",
+          "priority": "P1",
+          "details": "Tested SSH on 127.0.0.1:22",
+          "attempt": 1
+        },
+        {
+          "rule_id": 2,
+          "rule_name": "Root Lock Event",
+          "ip": "127.0.0.1",
+          "status": "FAIL",
+          "error": "Port 22 closed or filtered (code: 61)",
+          "response_time": 0.0,
+          "timestamp": "2026-10-07T12:31:00.245238",
+          "method": "SSH",
+          "port": 22,
+          "category": "Authentication",
+          "priority": "P1",
+          "details": "Tested SSH on 127.0.0.1:22",
+          "attempt": 1
+        },
+        {
+          "rule_id": 2,
+          "rule_name": "Root Lock Event",
+          "ip": "10.0.0.1",
+          "status": "FAIL",
+          "error": "Port 22 closed or filtered (code: 35)",
+          "response_time": 1.002,
+          "timestamp": "2026-10-07T12:31:00.296385",
+          "method": "SSH",
+          "port": 22,
+          "category": "Authentication",
+          "priority": "P1",
+          "details": "Tested SSH on 10.0.0.1:22",
+          "attempt": 1
+        },
+        {
+          "rule_id": 3,
+          "rule_name": "Vcenter Portal Login Event",
+          "ip": "127.0.0.1",
+          "status": "FAIL",
+          "error": "Connection error: HTTPSConnectionPool(host='127.0.0.1', port=443): Max retries exceeded with url: / (Caused by NewConn",
+          "response_time": 0.018,
+          "timestamp": "2026-10-07T12:31:01.352842",
+          "method": "HTTPS",
+          "port": 443,
+          "category": "Portal Login",
+          "priority": "P2",
+          "details": "Tested HTTPS on 127.0.0.1:443",
+          "attempt": 1
+        },
+        {
+          "rule_id": 3,
+          "rule_name": "Vcenter Portal Login Event",
+          "ip": "192.168.1.1",
+          "status": "FAIL",
+          "error": "Connection error: HTTPSConnectionPool(host='192.168.1.1', port=443): Max retries exceeded with url: / (Caused by Conne",
+          "response_time": 1.031,
+          "timestamp": "2026-10-07T12:31:01.426296",
+          "method": "HTTPS",
+          "port": 443,
+          "category": "Portal Login",
+          "priority": "P2",
+          "details": "Tested HTTPS on 192.168.1.1:443",
+          "attempt": 1
+        }
+      ],
+      "summary": {
+        "total": 5,
+        "pass": 0,
+        "fail": 5,
+        "error": 0
+      }
+    }
+  ]
+}

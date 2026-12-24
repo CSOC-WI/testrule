@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "mode": "quarterly",
+  "quarterly_days": 90,
+  "pre_notify_enabled": true,
+  "pre_notify_advance_minutes": 1440,
+  "next_run": 1799127912.528778,
+  "pre_notified": false
+}

@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+.env
+.env.*
+server.log
+*.log
+.venv/
+venv/
+Alert 30 Rule/

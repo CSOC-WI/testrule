@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIEM Rule Tester Bot | Security Monitor Dashboard</title>
+<meta name="description" content="SIEM Rule Testing Dashboard - Monitor 30 security rules with automated testing, Discord & LINE notifications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<!-- Animated background -->
+<div class="bg-grid"></div>
+<div class="bg-particles" id="particles"></div>
+
+<!-- Sidebar -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🛡️</div>
+    <div class="logo-text">
+      <span class="logo-main">SIEM Tester</span>
+      <span class="logo-sub">Security Bot v2.0</span>
+    </div>
+  </div>
+  <div class="sidebar-nav">
+    <button class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')">
+      <span class="nav-icon">📊</span>
+      <span>Dashboard</span>
+    </button>
+    <button class="nav-item" data-page="monitor" onclick="showPage('monitor')">
+      <span class="nav-icon">🖥️</span>
+      <span>Monitor</span>
+      <span class="nav-badge" id="running-badge" style="display:none">▶</span>
+    </button>
+    <button class="nav-item" data-page="rules" onclick="showPage('rules')">
+      <span class="nav-icon">📋</span>
+      <span>Rules (30)</span>
+    </button>
+    <button class="nav-item" data-page="targets" onclick="showPage('targets')">
+      <span class="nav-icon">🎯</span>
+      <span>Target IPs</span>
+    </button>
+    <button class="nav-item" data-page="schedule" onclick="showPage('schedule')">
+      <span class="nav-icon">⏰</span>
+      <span>Schedule</span>
+    </button>
+    <button class="nav-item" data-page="history" onclick="showPage('history')">
+      <span class="nav-icon">📜</span>
+      <span>History</span>
+    </button>
+    <button class="nav-item" data-page="settings" onclick="showPage('settings')">
+      <span class="nav-icon">⚙️</span>
+      <span>Settings</span>
+    </button>
+  </div>
+  <div class="sidebar-status">
+    <div class="status-dot" id="server-status-dot"></div>
+    <span id="server-status-text">Connecting...</span>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<main class="main-content" id="main-content">
+  <!-- Header -->
+  <header class="top-header">
+    <div class="header-left">
+      <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+      <div class="breadcrumb" id="breadcrumb">Dashboard</div>
+    </div>
+    <div class="header-right">
+      <div class="header-clock" id="clock"></div>
+      <button class="btn-primary btn-run" id="main-run-btn" onclick="startTest()">
+        <span>▶ Run Tests</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== DASHBOARD PAGE ===== -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-title">
+      <h1>Security Dashboard</h1>
+      <p>ภาพรวมสถานะการทดสอบ SIEM Rules ทั้งหมด</p>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card stat-total">
+        <div class="stat-icon">📋</div>
+        <div class="stat-info">
+          <div class="stat-value" id="stat-total">30</div>
+          <div class="stat-label">Total Rules</div>
+        </div>
+        <div class="stat-sparkline" id="spark-total"></div>
+      </div>
+      <div class="stat-card stat-pass">
+        <div class="stat-icon">✅</div>
+        <div class="stat-info">
+          <div class="stat-value" id="stat-pass">0</div>
+          <div class="stat-label">Passed</div>
+        </div>
+        <div class="stat-sparkline" id="spark-pass"></div>
+      </div>
+      <div class="stat-card stat-fail">
+        <div class="stat-icon">❌</div>
+        <div class="stat-info">
+          <div class="stat-value" id="stat-fail">0</div>
+          <div class="stat-label">Failed</div>
+        </div>
+      </div>
+      <div class="stat-card stat-rate">
+        <div class="stat-icon">📈</div>
+        <div class="stat-info">
+          <div class="stat-value" id="stat-rate">—</div>
+          <div class="stat-label">Pass Rate</div>
+        </div>
+        <div class="stat-ring-wrap">
+          <svg class="stat-ring" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#1a1f35" stroke-width="3"/>
+            <circle id="ring-path" cx="18" cy="18" r="15.9" fill="none" stroke="url(#ringGrad)" stroke-width="3"
+              stroke-dasharray="0 100" stroke-linecap="round" transform="rotate(-90 18 18)"/>
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#00f5a0"/>
+                <stop offset="100%" style="stop-color:#00d9f5"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+      <button class="qa-btn qa-run" onclick="startTest()" id="qa-run-btn">
+        <span class="qa-icon">▶</span>
+        <div>
+          <div class="qa-title">Run All Tests</div>
+          <div class="qa-sub">ทดสอบทุก Rule</div>
+        </div>
+      </button>
+      <button class="qa-btn qa-stop" onclick="stopTest()">
+        <span class="qa-icon">⏹</span>
+        <div>
+          <div class="qa-title">Stop Testing</div>
+          <div class="qa-sub">หยุดการทดสอบ</div>
+        </div>
+      </button>
+      <button class="qa-btn qa-history" onclick="showPage('history')">
+        <span class="qa-icon">📜</span>
+        <div>
+          <div class="qa-title">View History</div>
+          <div class="qa-sub">ดูผลลัพธ์ย้อนหลัง</div>
+        </div>
+      </button>
+      <button class="qa-btn qa-settings" onclick="showPage('settings')">
+        <span class="qa-icon">⚙️</span>
+        <div>
+          <div class="qa-title">Settings</div>
+          <div class="qa-sub">ตั้งค่าการทดสอบ</div>
+        </div>
+      </button>
+    </div>
+
+    <!-- Category Overview -->
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header">
+          <h3>Rule Categories</h3>
+        </div>
+        <div class="card-body">
+          <div id="category-list"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3>Recent Results</h3>
+          <button class="btn-ghost" onclick="showPage('history')">View All →</button>
+        </div>
+        <div class="card-body">
+          <div id="recent-results-list">
+            <div class="empty-state">ยังไม่มีผลการทดสอบ</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MONITOR PAGE ===== -->
+  <div class="page" id="page-monitor">
+    <div class="page-title">
+      <h1>Live Monitor</h1>
+      <p>ติดตามสถานะการทดสอบแบบ Real-time</p>
+    </div>
+
+    <!-- Live Test Progress -->
+    <div class="card monitor-card">
+      <div class="card-header">
+        <h3>Test Progress</h3>
+        <div class="test-controls">
+          <button class="btn-primary" onclick="startTest()" id="mon-start-btn">▶ Start</button>
+          <button class="btn-danger" onclick="stopTest()">⏹ Stop</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="progress-section">
+          <div class="progress-info">
+            <span id="mon-current-rule">Waiting to start...</span>
+            <span id="mon-progress-text">0 / 0</span>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" id="mon-progress-bar" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="progress-meta">
+          <div class="meta-item">
+            <span class="meta-label">Current IP</span>
+            <span class="meta-value" id="mon-current-ip">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Session ID</span>
+            <span class="meta-value mono" id="mon-session-id">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Started</span>
+            <span class="meta-value" id="mon-start-time">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Status</span>
+            <span class="meta-value" id="mon-status-badge"><span class="badge-idle">Idle</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Results Table -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Live Test Results</h3>
+        <div class="header-actions">
+          <input class="search-input" type="text" placeholder="🔍 ค้นหา..." id="mon-search" oninput="filterMonResults()">
+          <select class="filter-select" id="mon-filter-status" onchange="filterMonResults()">
+            <option value="">ทั้งหมด</option>
+            <option value="PASS">PASS</option>
+            <option value="FAIL">FAIL</option>
+            <option value="ERROR">ERROR</option>
+          </select>
+        </div>
+      </div>
+      <div class="card-body table-wrap">
+        <table class="data-table" id="mon-results-table">
+          <thead>
+            <tr>
+              <th>Rule</th>
+              <th>Target IP</th>
+              <th>Method</th>
+              <th>Port</th>
+              <th>Status</th>
+              <th>Response</th>
+              <th>Error</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="mon-results-body">
+            <tr><td colspan="8" class="empty-row">ยังไม่มีผลการทดสอบ</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RULES PAGE ===== -->
+  <div class="page" id="page-rules">
+    <div class="page-title">
+      <h1>SIEM Rules (<span id="rule-count-header">30</span>)</h1>
+      <p>จัดการ เลือก และปรับแต่งเงื่อนไข Rule สำหรับการทดสอบ</p>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="header-actions">
+          <button class="btn-ghost" onclick="selectAllRules(true)">✅ Select All</button>
+          <button class="btn-ghost" onclick="selectAllRules(false)">☐ Deselect All</button>
+          <button class="btn-ghost" onclick="openNewRuleModal()" title="สร้าง Rule ใหม่">+ เพิ่ม Rule ใหม่</button>
+          <button class="btn-ghost" onclick="resetAllRuleIps()" title="รีเซ็ตทุก Rule ให้ใช้ Global Target IPs">🔄 Reset All IPs</button>
+          <button class="btn-ghost" onclick="restoreDefaultRules()" title="คืนค่า 30 Rules เป็นค่าเริ่มต้นจากระบบ">🔄 Reset 30 Default Rules</button>
+          <input class="search-input" type="text" placeholder="🔍 ค้นหา Rule / เงื่อนไข..." id="rule-search" oninput="filterRules()">
+          <select class="filter-select" id="rule-cat-filter" onchange="filterRules()">
+            <option value="">หมวดหมู่ทั้งหมด</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span id="custom-ip-summary" class="badge badge-p2" style="display:none;">🎯 0 Custom IPs</span>
+          <button class="btn-primary" onclick="saveRuleSelection()">💾 Save Selection</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="rules-grid" id="rules-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TARGETS PAGE ===== -->
+  <div class="page" id="page-targets">
+    <div class="page-title">
+      <h1>Target IPs</h1>
+      <p>กำหนด IP ปลายทางสำหรับการทดสอบ</p>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header">
+          <h3>Add Target IP</h3>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label>IP Address / Hostname</label>
+            <input type="text" id="new-ip" class="form-input" placeholder="192.168.1.1 หรือ hostname">
+          </div>
+          <div class="form-group">
+            <label>หมายเหตุ (Optional)</label>
+            <input type="text" id="new-ip-note" class="form-input" placeholder="เช่น Production Server, Vcenter">
+          </div>
+          <button class="btn-primary" onclick="addTargetIP()" style="width:100%">+ Add IP</button>
+
+          <div class="divider">หรือเพิ่มหลาย IP</div>
+          <textarea id="bulk-ips" class="form-textarea" rows="4" placeholder="ใส่ IP ทีละบรรทัด&#10;192.168.1.1&#10;192.168.1.2&#10;10.0.0.1"></textarea>
+          <button class="btn-ghost" onclick="addBulkIPs()" style="width:100%">+ Add Bulk IPs</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Target List</h3>
+          <button class="btn-ghost btn-danger-ghost" onclick="clearAllIPs()">🗑 Clear All</button>
+        </div>
+        <div class="card-body">
+          <div id="ip-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>Test Settings</h3>
+      </div>
+      <div class="card-body form-grid">
+        <div class="form-group">
+          <label>จำนวนครั้งการทดสอบต่อ Rule</label>
+          <input type="number" id="test-count" class="form-input" min="1" max="100" value="1">
+          <span class="form-hint">ทดสอบแต่ละ Rule กี่ครั้ง</span>
+        </div>
+        <div class="form-group">
+          <label>Timeout (วินาที)</label>
+          <input type="number" id="test-timeout" class="form-input" min="1" max="60" value="5">
+        </div>
+        <div class="form-group">
+          <label>Delay ระหว่างการทดสอบ (วินาที)</label>
+          <input type="number" id="test-delay" class="form-input" min="0" max="30" value="1" step="0.5">
+        </div>
+      </div>
+      <div class="card-footer">
+        <button class="btn-primary" onclick="saveTargetSettings()">💾 Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCHEDULE PAGE ===== -->
+  <div class="page" id="page-schedule">
+    <div class="page-title">
+      <h1>Auto Schedule</h1>
+      <p>ตั้งเวลาการทดสอบอัตโนมัติ (เช่น ทุกๆ 3 เดือน) พร้อมแจ้งเตือนล่วงหน้าก่อนเริ่มทดสอบ</p>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header">
+          <h3>Schedule Settings</h3>
+          <div class="toggle-wrap">
+            <label class="toggle">
+              <input type="checkbox" id="sched-enabled" onchange="scheduleToggle()">
+              <span class="toggle-slider"></span>
+            </label>
+            <span id="sched-status-text">Disabled</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label>โหมดการตั้งเวลา (Schedule Mode)</label>
+            <select id="sched-mode" class="form-input" onchange="schedModeChange()">
+              <option value="quarterly" selected>🗓️ ทดสอบทุกๆ 3 เดือน (Quarterly / ไตรมาส)</option>
+              <option value="monthly">🗓️ ทดสอบทุกเดือน (Monthly / 30 วัน)</option>
+              <option value="weekly">📅 ทดสอบทุกสัปดาห์ (Weekly)</option>
+              <option value="daily">⏰ ทดสอบทุกวัน (Daily)</option>
+              <option value="interval">⏱️ ทุกๆ N นาที / ชั่วโมง (Custom Interval)</option>
+            </select>
+          </div>
+
+          <!-- Quarterly 3-Month Wrap -->
+          <div id="sched-quarterly-wrap" class="form-group">
+            <label>ระยะเวลารอบการทดสอบ</label>
+            <div style="padding:10px 14px; background:rgba(0,217,245,0.06); border:1px solid rgba(0,217,245,0.2); border-radius:8px; font-size:12px; margin-bottom:8px;">
+              <span style="color:var(--accent-cyan); font-weight:600;">🗓️ รอบ 3 เดือน (Quarterly Security Audit):</span>
+              <div style="color:var(--text-secondary); margin-top:2px;">ระบบจะรันทดสอบ SIEM Rules อัตโนมัติทุกๆ 3 เดือน (90 วัน) เช่น มกราคม, เมษายน, กรกฎาคม, ตุลาคม</div>
+            </div>
+            <div class="form-row-2" style="margin-bottom:0;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label style="font-size:11px;">ระยะห่าง (วัน)</label>
+                <input type="number" id="sched-quarterly-days" class="form-input" value="90" min="30" max="365">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label style="font-size:11px;">เวลาเริ่มทดสอบ</label>
+                <input type="time" id="sched-quarterly-time" class="form-input" value="09:00">
+              </div>
+            </div>
+          </div>
+
+          <!-- Monthly Wrap -->
+          <div id="sched-monthly-wrap" class="form-group" style="display:none">
+            <label>ระยะห่าง (วัน)</label>
+            <input type="number" id="sched-monthly-days" class="form-input" value="30" min="1" max="90">
+          </div>
+
+          <!-- Interval Wrap -->
+          <div id="sched-interval-wrap" class="form-group" style="display:none">
+            <label>ทดสอบทุก (นาที)</label>
+            <input type="number" id="sched-interval" class="form-input" min="5" max="10080" value="60">
+            <span class="form-hint">ขั้นต่ำ 5 นาที</span>
+          </div>
+
+          <!-- Daily Wrap -->
+          <div id="sched-daily-wrap" class="form-group" style="display:none">
+            <label>เวลาที่ทดสอบ</label>
+            <input type="time" id="sched-time" class="form-input" value="08:00">
+          </div>
+
+          <!-- Weekly Wrap -->
+          <div id="sched-weekly-wrap" class="form-group" style="display:none">
+            <label>วันในสัปดาห์</label>
+            <div class="day-picker" id="day-picker">
+              <button class="day-btn active" data-day="1">จ</button>
+              <button class="day-btn active" data-day="2">อ</button>
+              <button class="day-btn active" data-day="3">พ</button>
+              <button class="day-btn active" data-day="4">พฤ</button>
+              <button class="day-btn active" data-day="5">ศ</button>
+              <button class="day-btn" data-day="6">ส</button>
+              <button class="day-btn" data-day="0">อา</button>
+            </div>
+            <input type="time" id="sched-weekly-time" class="form-input" value="08:00" style="margin-top:8px">
+          </div>
+
+          <!-- Pre-Test Notification Settings -->
+          <div class="divider" style="margin:20px 0 16px;">🔔 การแจ้งเตือนล่วงหน้า (Pre-Test Alert)</div>
+
+          <div class="toggle-option" style="margin-bottom:12px;">
+            <div>
+              <div class="toggle-opt-title">ส่งแจ้งเตือนก่อนเริ่มการทดสอบ</div>
+              <div class="toggle-opt-sub">ส่งข้อความเตือนไปยัง Discord & LINE ก่อนถึงกำหนดเวลา</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="sched-pre-notify" checked onchange="preNotifyToggle()">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div id="pre-notify-advance-wrap" class="form-group">
+            <label>ระยะเวลาแจ้งเตือนล่วงหน้า</label>
+            <select id="sched-pre-advance" class="form-input">
+              <option value="15">15 นาทีล่วงหน้า</option>
+              <option value="60">1 ชั่วโมงล่วงหน้า</option>
+              <option value="720">12 ชั่วโมงล่วงหน้า</option>
+              <option value="1440" selected>1 วันล่วงหน้า (24 ชั่วโมง)</option>
+              <option value="4320">3 วันล่วงหน้า (72 ชั่วโมง)</option>
+              <option value="10080">7 วันล่วงหน้า (1 สัปดาห์)</option>
+            </select>
+            <span class="form-hint">บอทจะส่ง Alert เตือนเตรียมความพร้อมของ Log Source ก่อนเริ่มรัน</span>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-top:16px;">
+            <button class="btn-ghost" type="button" onclick="testPreNotify()" style="flex:1;" title="ทดสอบส่งข้อความแจ้งเตือนล่วงหน้าเข้า Discord/LINE ทันที">🔔 Test Pre-Alert</button>
+            <button class="btn-primary" style="flex:2;" onclick="saveSchedule()">💾 Save Schedule</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Schedule Status</h3>
+        </div>
+        <div class="card-body">
+          <div class="schedule-status">
+            <div class="sched-info-item">
+              <span>Schedule Mode</span>
+              <span id="sched-info-mode" style="color:var(--accent-cyan); font-weight:600;">รอบ 3 เดือน (Quarterly)</span>
+            </div>
+            <div class="sched-info-item">
+              <span>Status</span>
+              <span id="sched-info-status"><span class="badge-idle">Disabled</span></span>
+            </div>
+            <div class="sched-info-item">
+              <span>Pre-Alert Status</span>
+              <span id="sched-info-pre-alert"><span class="badge badge-pass">🔔 1 วันล่วงหน้า</span></span>
+            </div>
+            <div class="sched-info-item">
+              <span>Last Run</span>
+              <span id="sched-info-last">—</span>
+            </div>
+            <div class="sched-info-item">
+              <span>Next Test Run</span>
+              <span id="sched-info-next" style="font-weight:600; color:var(--text-primary);">—</span>
+            </div>
+          </div>
+
+          <div class="countdown-wrap">
+            <div class="countdown-label">Next Scheduled Test In</div>
+            <div class="countdown" id="countdown">--:--:--</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HISTORY PAGE ===== -->
+  <div class="page" id="page-history">
+    <div class="page-title">
+      <h1>Test History</h1>
+      <p>ผลการทดสอบย้อนหลัง</p>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>Sessions</h3>
+        <div class="header-actions">
+          <button class="btn-ghost btn-danger-ghost" onclick="clearHistory()">🗑 Clear History</button>
+          <button class="btn-ghost" onclick="loadHistory()">🔄 Refresh</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div id="history-list">
+          <div class="empty-state">ยังไม่มีประวัติการทดสอบ</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Session Detail Modal -->
+    <div class="modal" id="session-modal" onclick="closeModal()">
+      <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="modal-header">
+          <h3 id="modal-title">Session Detail</h3>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SETTINGS PAGE ===== -->
+  <div class="page" id="page-settings">
+    <div class="page-title">
+      <h1>Settings</h1>
+      <p>ตั้งค่าการแจ้งเตือนและการทดสอบ</p>
+    </div>
+
+    <!-- Discord Settings -->
+    <div class="card">
+      <div class="card-header">
+        <h3><span class="icon-discord">🎮</span> Discord Notification</h3>
+        <label class="toggle">
+          <input type="checkbox" id="discord-enabled" onchange="updateNotifyPreview()">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="card-body">
+        <div class="form-group">
+          <label>Discord Webhook URL</label>
+          <div class="input-with-btn">
+            <input type="url" id="discord-webhook" class="form-input" placeholder="https://discord.com/api/webhooks/...">
+            <button class="btn-test" onclick="testDiscord()">Test</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LINE Settings -->
+    <div class="card">
+      <div class="card-header">
+        <h3><span>💬</span> LINE Notify</h3>
+        <label class="toggle">
+          <input type="checkbox" id="line-enabled" onchange="updateNotifyPreview()">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="card-body">
+        <div class="form-group">
+          <label>LINE Notify Token</label>
+          <div class="input-with-btn">
+            <input type="password" id="line-token" class="form-input" placeholder="LINE Notify Access Token">
+            <button class="btn-test" onclick="testLine()">Test</button>
+          </div>
+        </div>
+        <div class="form-hint">
+          รับ Token ได้ที่ <a href="https://notify-bot.line.me/my/" target="_blank" rel="noopener noreferrer">notify-bot.line.me</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notification Triggers -->
+    <div class="card">
+      <div class="card-header">
+        <h3>🔔 Notification Triggers</h3>
+      </div>
+      <div class="card-body">
+        <div class="toggle-option">
+          <div>
+            <div class="toggle-opt-title">แจ้งเตือนเมื่อทดสอบผ่าน (PASS)</div>
+            <div class="toggle-opt-sub">ส่ง notification ทุกครั้งที่ rule ทดสอบผ่าน</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="notify-pass">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="toggle-option">
+          <div>
+            <div class="toggle-opt-title">แจ้งเตือนเมื่อทดสอบไม่ผ่าน (FAIL/ERROR)</div>
+            <div class="toggle-opt-sub">ส่ง notification พร้อม error message</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="notify-fail" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-footer-sticky">
+      <button class="btn-primary" onclick="saveSettings()">💾 Save All Settings</button>
+      <span id="settings-save-msg" class="save-msg"></span>
+    </div>
+  </div>
+
+</main>
+
+<!-- Rule IP Modal -->
+<div class="modal" id="rule-ip-modal" onclick="closeRuleIpModal()">
+  <div class="modal-content modal-md" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="rule-ip-modal-title">🎯 กำหนด IP สำหรับ Rule</h3>
+      <button class="modal-close" onclick="closeRuleIpModal()">✕</button>
+    </div>
+    <div class="modal-body" id="rule-ip-modal-body">
+      <!-- Content populated dynamically by openRuleIpModal -->
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="resetCurrentRuleIp()">🔄 ใช้ Global IPs (Default)</button>
+      <button class="btn-primary" onclick="saveCurrentRuleIp()">💾 บันทึกสำหรับ Rule นี้</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rule Edit Modal -->
+<div class="modal" id="rule-edit-modal" onclick="closeRuleEditModal()">
+  <div class="modal-content modal-lg" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="rule-edit-modal-title">✏️ ปรับแต่งเงื่อนไข Rule</h3>
+      <button class="modal-close" onclick="closeRuleEditModal()">✕</button>
+    </div>
+    <div class="modal-body" id="rule-edit-modal-body">
+      <!-- Content populated dynamically by openRuleEditModal -->
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost btn-danger-ghost" id="btn-delete-rule" onclick="deleteCurrentRule()" style="display:none;">🗑 ลบ Rule นี้</button>
+      <div style="display:flex; gap:8px; margin-left:auto;">
+        <button class="btn-ghost" onclick="closeRuleEditModal()">✕ ยกเลิก</button>
+        <button class="btn-primary" onclick="saveRuleEdit()">💾 บันทึกเงื่อนไข Rule</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notifications -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
