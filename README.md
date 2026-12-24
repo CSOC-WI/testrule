@@ -44,7 +44,7 @@ cd BotTestRlueSIEM
 python3 app.py
 ```
 
-จากนั้นเปิด Browser ไปที่: **http://localhost:5050**
+จากนั้นเปิด Browser ไปที่: **http://localhost** (พอร์ต 80)
 
 ## การตั้งค่า
 

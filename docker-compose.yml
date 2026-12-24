@@ -3,8 +3,8 @@ services:
     build: .
     container_name: siem-rule-tester
     ports:
-      # Bind to localhost only by default; change to "5050:5050" only if LAN access is required (and set SIEM_API_TOKEN)
-      - "127.0.0.1:5050:5050"
+      # Bind to localhost only by default; change to "80:5050" only if LAN access is required (and set SIEM_API_TOKEN)
+      - "127.0.0.1:80:5050"
     environment:
       - TZ=Asia/Bangkok
       - PYTHONUNBUFFERED=1

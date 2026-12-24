@@ -1166,13 +1166,15 @@ def test_single_rule():
 if __name__ == '__main__':
     start_scheduler()
 
+    host = os.environ.get('FLASK_HOST', '127.0.0.1')
+    port = clamp_int(os.environ.get('PORT', 80), 80, 1, 65535)
+    url = f"http://{host}" if port == 80 else f"http://{host}:{port}"
+
     print("=" * 60)
     print("  SIEM Rule Tester Bot - Backend API Server")
     print("=" * 60)
-    print("  URL: http://127.0.0.1:5050")
+    print(f"  URL: {url}")
     print("  Press Ctrl+C to stop")
     print("=" * 60)
 
-    host = os.environ.get('FLASK_HOST', '127.0.0.1')
-    port = clamp_int(os.environ.get('PORT', 5050), 5050, 1, 65535)
     app.run(host=host, port=port, debug=False, threaded=True)
